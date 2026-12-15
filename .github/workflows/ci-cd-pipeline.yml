@@ -1,0 +1,53 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # Stage 1: Build - compile the application
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Build the application
+        run: echo "Building the application"
+
+  # Stage 2: Test - run unit and integration tests (runs only if Build succeeds)
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Run unit tests
+        run: echo "Running unit tests"
+
+      - name: Run integration tests
+        run: echo "Running integration tests"
+
+  # Stage 3: Deploy - deploy to a cloud service (runs only if Test succeeds, and only on pushes to main)
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Build docker image
+        run: echo "Building the docker image"
+
+      - name: Push docker image
+        run: echo "Pushing the docker image to the registry"
+
+      - name: Deploy the application
+        run: echo "Deploying the application to the kubernetes cluster"
