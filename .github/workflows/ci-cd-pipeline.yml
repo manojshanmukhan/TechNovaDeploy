@@ -1,3 +1,6 @@
+# Optimize for faster execution and better caching
+ 
+
 name: CI/CD Pipeline
 
 on:
@@ -15,29 +18,64 @@ jobs:
       - name: Check out the code
         uses: actions/checkout@v4
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
       - name: Build the application
         run: echo "Building the application"
 
-  # Stage 2: Test - run unit and integration tests (runs only if Build succeeds)
-  test:
-    name: Test
+  # Stage 2: Run tests in parallel after Build succeeds
+  unit-test:
+    name: Unit tests
     runs-on: ubuntu-latest
     needs: build
     steps:
       - name: Check out the code
         uses: actions/checkout@v4
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
       - name: Run unit tests
         run: echo "Running unit tests"
+
+  integration-test:
+    name: Integration tests
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
 
       - name: Run integration tests
         run: echo "Running integration tests"
 
-  # Stage 3: Deploy - deploy to a cloud service (runs only if Test succeeds, and only on pushes to main)
+  # Stage 3: Deploy only after both test jobs pass, and only on pushes to main
   deploy:
     name: Deploy
     runs-on: ubuntu-latest
-    needs: test
+    needs: [unit-test, integration-test]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     steps:
       - name: Check out the code
